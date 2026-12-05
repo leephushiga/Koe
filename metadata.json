@@ -1,0 +1,12 @@
+{
+  "name": "Remix Remix KoeStudio 0.8x — Cloned Slow \u0026 Clear Japanese TTS",
+  "description": "Personal voice cloning \u0026 high-fidelity 0.8x slow-and-clear Japanese Text-to-Speech studio modeled after Mainichi 1-pun Nihongo.",
+  "requestFramePermissions": [
+    "microphone",
+    "clipboard-read",
+    "clipboard-write"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

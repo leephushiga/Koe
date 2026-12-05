@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remix KoeStudio 0.8x — Cloned Slow & Clear Japanese TTS</title>
+    <meta name="description" content="Personal voice cloning & high-fidelity 0.8x slow-and-clear Japanese Text-to-Speech studio modeled after Mainichi 1-pun Nihongo." />
+    <meta property="og:title" content="Remix KoeStudio 0.8x — Cloned Slow & Clear Japanese TTS" />
+    <meta property="og:description" content="Personal voice cloning & high-fidelity 0.8x slow-and-clear Japanese Text-to-Speech studio modeled after Mainichi 1-pun Nihongo." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        // 1. Intercept Vite HMR WebSocket connection to prevent "WebSocket closed without opened" errors
+        try {
+          var OriginalWebSocket = window.WebSocket;
+          if (OriginalWebSocket) {
+            function MockViteWebSocket(url, protocols) {
+              var isHmr = false;
+              if (typeof protocols === 'string' && protocols.indexOf('vite') !== -1) {
+                isHmr = true;
+              } else if (Array.isArray(protocols) && protocols.some(function (p) { return p && p.indexOf('vite') !== -1; })) {
+                isHmr = true;
+              } else if (typeof url === 'string' && (url.indexOf('token=') !== -1 || url.indexOf('@vite') !== -1 || url.indexOf('vite-hmr') !== -1)) {
+                isHmr = true;
+              }
+
+              if (isHmr) {
+                var listeners = {};
+                var self = {
+                  CONNECTING: 0,
+                  OPEN: 1,
+                  CLOSING: 2,
+                  CLOSED: 3,
+                  readyState: 1, // Immediately OPEN so Vite skips promise rejection
+                  url: url,
+                  protocol: 'vite-hmr',
+                  extensions: '',
+                  bufferedAmount: 0,
+                  binaryType: 'blob',
+                  send: function () {},
+                  close: function () {},
+                  addEventListener: function (type, fn) {
+                    listeners[type] = listeners[type] || [];
+                    listeners[type].push(fn);
+                  },
+                  removeEventListener: function (type, fn) {
+                    if (listeners[type]) {
+                      listeners[type] = listeners[type].filter(function (f) { return f !== fn; });
+                    }
+                  },
+                  dispatchEvent: function (e) {
+                    var list = listeners[e.type] || [];
+                    for (var i = 0; i < list.length; i++) {
+                      try { list[i].call(self, e); } catch (_) {}
+                    }
+                    return true;
+                  }
+                };
+                self.OPEN = 1;
+                return self;
+              }
+              return new OriginalWebSocket(url, protocols);
+            }
+            MockViteWebSocket.prototype = OriginalWebSocket.prototype;
+            MockViteWebSocket.CONNECTING = 0;
+            MockViteWebSocket.OPEN = 1;
+            MockViteWebSocket.CLOSING = 2;
+            MockViteWebSocket.CLOSED = 3;
+            window.WebSocket = MockViteWebSocket;
+          }
+        } catch (_) {}
+
+        // 2. Global error & unhandled rejection suppression for Vite HMR
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = e && e.reason;
+          var msg = (reason && (reason.message || reason.stack || String(reason))) || '';
+          if (msg.indexOf('WebSocket') !== -1 || msg.indexOf('@vite/client') !== -1 || msg.indexOf('vite-hmr') !== -1) {
+            e.preventDefault();
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          }
+        }, true);
+
+        window.addEventListener('error', function (e) {
+          var msg = ((e && e.message) || '') + ' ' + ((e && e.filename) || '');
+          if (msg.indexOf('WebSocket') !== -1 || msg.indexOf('@vite/client') !== -1 || msg.indexOf('vite-hmr') !== -1) {
+            e.preventDefault();
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          }
+        }, true);
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
